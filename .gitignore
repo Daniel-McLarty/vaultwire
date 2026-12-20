@@ -1,0 +1,39 @@
+# Rust / Cargo build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+
+# Local runtime data, SQLite databases & sharded blobs
+/data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+blobs/
+tmp/
+*.part
+
+# Keys, certificates & secrets
+host_key
+host_key.pub
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+
+# Docker / local overrides
+docker-compose.override.yml
+
+# Logs & OS/editor artifacts
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
