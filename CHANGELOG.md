@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-30
+
+### Added
+- **`vaultwire-db` (`identity.rs`):**
+  - Added `resolve_key_to_active_user_and_key` returning `(UserRecord, KeyId)` for active users while preserving zero-enumeration `None` behavior for unknown keys and disabled users.
+- **`vaultwire-server` SSH-over-WebSocket transport & challenge-response auth (`ws_ssh/`):**
+  - `WsSshState`, `load_or_generate_host_key` (`<data_dir>/host_key` with `0600` permissions), and `/ws` `axum` WebSocket upgrade router (`VAULTWIRE_WS_BIND`, `0.0.0.0:4722` default).
+  - `WsStreamAdapter` bridging WebSocket binary frames to `tokio::io::AsyncRead + AsyncWrite` with guaranteed frame flushing.
+  - `VaultwireSshHandler` enforcing cryptographic `ed25519` public-key challenge-response against `vaultwire-db`, uniform rejection of unknown keys/disabled users/password auth, and denial of `shell`, `exec`, and `pty` channel requests.
+  - `SessionRegistry` mapping `(UserId, KeyId)` to live session shutdown handles (`disconnect_key`, `disconnect_user`).
+  - End-to-end SSH-over-WS integration tests covering handshake/auth, zero-enumeration rejection, shell/exec denial, and immediate session termination via `disconnect_key`.
+
 ## [0.5.0] - 2026-12-30
 
 ### Added

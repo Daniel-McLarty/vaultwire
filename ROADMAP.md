@@ -59,7 +59,7 @@ Execute one phase at a time following `AGENTS.md`. Commit and push atomically af
     - Add unit/integration tests verifying: (1) sharded path layout is strictly `<2-hex>/<uuid>`, (2) aborted/dropped uploads leave zero committed blobs, (3) concurrent reads/writes to distinct blobs succeed cleanly, and (4) garbage collection deletes orphaned blobs without touching referenced ones.
     - Run `cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps && cargo deny check licenses`.
 
-- [ ] **Phase 6: SSH-over-WebSocket Transport & Challenge-Response Auth (`v0.6.0`)**
+- [x] **Phase 6: SSH-over-WebSocket Transport & Challenge-Response Auth (`v0.6.0`)**
   - **WebSocket-to-SSH Bridge (`vaultwire-server`):**
     - Implement `src/ws_ssh/` listening on `VAULTWIRE_WS_BIND` (`0.0.0.0:4722` default) with a `/ws` WebSocket upgrade endpoint that pipes binary frames directly into `russh` (`AsyncRead`/`AsyncWrite` adapter).
     - Auto-generate and persist the server's `ed25519` host key in `<data_dir>/host_key` on first startup.
