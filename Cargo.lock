@@ -2162,11 +2162,11 @@ dependencies = [
 
 [[package]]
 name = "vaultwire-client"
-version = "0.7.0"
+version = "0.8.0"
 
 [[package]]
 name = "vaultwire-core"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "base64",
  "bitflags",
@@ -2179,7 +2179,7 @@ dependencies = [
 
 [[package]]
 name = "vaultwire-db"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "anyhow",
  "rusqlite",
@@ -2192,16 +2192,18 @@ dependencies = [
 
 [[package]]
 name = "vaultwire-server"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "anyhow",
  "async-trait",
  "axum",
+ "base64",
  "bytes",
  "futures-util",
  "russh",
  "russh-sftp",
  "serde",
+ "sha2",
  "tempfile",
  "tokio",
  "tokio-tungstenite 0.26.2",

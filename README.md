@@ -2,7 +2,7 @@
 
 A self-hosted, zero-trust encrypted file-sharing system built in Rust. Vaultwire tunnels pure-Rust SSH over WebSockets (`wss://`) for end-to-end encrypted transfers behind a reverse proxy or CDN, backed by a UUID-based virtual filesystem in SQLite, a built-in internal Admin WebUI, and a cross-platform Iced desktop client.
 
-> **Status:** Early development (`v0.7.0`). See [`SPEC.md`](SPEC.md) and [`ROADMAP.md`](ROADMAP.md) for the architecture and build plan.
+> **Status:** Early development (`v0.8.0`). See [`SPEC.md`](SPEC.md) and [`ROADMAP.md`](ROADMAP.md) for the architecture and build plan.
 
 ## Workspace Layout
 

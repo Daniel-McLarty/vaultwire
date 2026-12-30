@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-12-30
+
+### Added
+- **`vaultwire-db` (`identity.rs`):**
+  - Added `list_all_teams`, `list_team_members`, and `revoke_key_by_id` for administrative user/key/team management.
+- **`vaultwire-server` Built-In Admin WebUI (`admin/`):**
+  - Implemented `admin::serve` (`VAULTWIRE_ADMIN_BIND`, `127.0.0.1:4780` default) running concurrently alongside the SSH-over-WebSocket server in `main.rs`, failing fast if `VAULTWIRE_ADMIN_PASSWORD` is unset or empty.
+  - Added signed HTTP-only session cookie authentication (`GET/POST /login`, `POST /logout`) using raw string comparison against `VAULTWIRE_ADMIN_PASSWORD`.
+  - Built server-rendered HTML management pages for creating, enabling/disabling, and deleting users; attaching `ed25519` device keys (with SHA-256 fingerprints and duplicate-key rejection) and revoking keys; and creating, renaming, deleting, and managing team memberships.
+  - Wired key revocation and user disable/delete actions directly to `SessionRegistry` for immediate termination of active SSH-over-WebSocket sessions.
+  - Added HTTP integration tests verifying auth redirects/rejections, password validation, SQLite CRUD persistence, duplicate-key rejection, and live session disconnection on key revocation.
+
 ## [0.7.0] - 2026-12-30
 
 ### Added

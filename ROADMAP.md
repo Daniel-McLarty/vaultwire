@@ -80,7 +80,7 @@ Execute one phase at a time following `AGENTS.md`. Commit and push atomically af
     - Add end-to-end Rust client-to-server integration tests over `ws://` verifying: (1) upload/download byte-for-byte integrity, (2) permission denials on unauthorized `NodeId`s, (3) `Your Files` and `Shared With You` (including standalone file sharing) round-trips, and (4) granting/revoking access live between two connected test users.
     - Run `cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps && cargo deny check licenses`.
 
-- [ ] **Phase 8: Built-In Admin WebUI (`v0.8.0`)**
+- [x] **Phase 8: Built-In Admin WebUI (`v0.8.0`)**
   - **Internal Control Plane (`vaultwire-server`):**
     - Implement `src/admin/` (`axum` + clean server-rendered HTML/CSS/HTMX) running concurrently inside `vaultwire-server` on `VAULTWIRE_ADMIN_BIND` (`127.0.0.1:4780` default).
     - Protect all admin routes with simple raw string comparison against `VAULTWIRE_ADMIN_PASSWORD` (fail fast at startup if unset) via a signed/HTTP-only session cookie.
