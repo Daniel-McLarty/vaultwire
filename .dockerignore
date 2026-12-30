@@ -1,0 +1,8 @@
+target/
+.git/
+data/
+*.db
+*.sqlite*
+.env
+packaging/client/
+assets/

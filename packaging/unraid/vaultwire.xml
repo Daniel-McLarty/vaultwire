@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Vaultwire</Name>
+  <Repository>ghcr.io/daniel-mclarty/vaultwire-server:latest</Repository>
+  <Registry>https://ghcr.io/daniel-mclarty/vaultwire-server</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/Daniel-McLarty/vaultwire/issues</Support>
+  <Project>https://github.com/Daniel-McLarty/vaultwire</Project>
+  <Overview>Vaultwire is a self-hosted, zero-trust encrypted file-sharing server using pure-Rust SSH-over-WebSockets (port 4722) with a UUID-backed virtual filesystem in SQLite and a built-in internal Admin WebUI (port 4780).</Overview>
+  <Category>Cloud: Security: Network:Other</Category>
+  <WebUI>http://[IP]:[PORT:4780]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/Daniel-McLarty/vaultwire/main/packaging/unraid/vaultwire.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/Daniel-McLarty/vaultwire/main/assets/vaultwire.png</Icon>
+  <ExtraParams>--security-opt=no-new-privileges:true</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="SSH-over-WebSockets Port" Target="4722" Default="4722" Mode="tcp" Description="Public or reverse-proxied (e.g. Cloudflare) WebSocket transport port for vaultwire-client." Type="Port" Display="always" Required="true" Mask="false">4722</Config>
+  <Config Name="Admin WebUI Port" Target="4780" Default="4780" Mode="tcp" Description="Internal Admin WebUI port for managing users, device keys, and teams. Keep on LAN/VPN only." Type="Port" Display="always" Required="true" Mask="false">4780</Config>
+  <Config Name="Data Directory" Target="/data" Default="/mnt/user/appdata/vaultwire" Mode="rw" Description="Persistent storage for vaultwire.db, host key, and sharded UUID file blobs." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/vaultwire</Config>
+  <Config Name="Admin Password" Target="VAULTWIRE_ADMIN_PASSWORD" Default="" Mode="" Description="Required password for the built-in Admin WebUI." Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="Data Directory Env" Target="VAULTWIRE_DATA_DIR" Default="/data" Mode="" Description="Internal container path for Vaultwire data storage." Type="Variable" Display="advanced" Required="true" Mask="false">/data</Config>
+  <Config Name="WS Bind Address" Target="VAULTWIRE_WS_BIND" Default="0.0.0.0:4722" Mode="" Description="Socket address for the SSH-over-WebSockets listener." Type="Variable" Display="advanced" Required="true" Mask="false">0.0.0.0:4722</Config>
+  <Config Name="Admin Bind Address" Target="VAULTWIRE_ADMIN_BIND" Default="0.0.0.0:4780" Mode="" Description="Socket address for the Admin WebUI listener." Type="Variable" Display="advanced" Required="true" Mask="false">0.0.0.0:4780</Config>
+</Container>

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MPL-2.0
+services:
+  vaultwire:
+    image: ghcr.io/daniel-mclarty/vaultwire-server:latest
+    build:
+      context: .
+      dockerfile: Containerfile
+    container_name: vaultwire-server
+    restart: unless-stopped
+    ports:
+      # SSH-over-WebSockets data & control plane (safe to proxy via Cloudflare)
+      - "4722:4722"
+      # Built-in Admin WebUI (keep on internal LAN/VPN only; do not expose publicly)
+      - "4780:4780"
+    environment:
+      # Required: change this before starting in production.
+      VAULTWIRE_ADMIN_PASSWORD: "${VAULTWIRE_ADMIN_PASSWORD:?Set VAULTWIRE_ADMIN_PASSWORD in .env or environment}"
+      VAULTWIRE_DATA_DIR: "/data"
+      VAULTWIRE_WS_BIND: "0.0.0.0:4722"
+      VAULTWIRE_ADMIN_BIND: "0.0.0.0:4780"
+    volumes:
+      # Use :Z on SELinux-enforcing hosts (RHEL/Fedora/AlmaLinux) if needed.
+      - ./data:/data:Z
+    security_opt:
+      - no-new-privileges:true
