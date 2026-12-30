@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-30
+
+### Added
+- **`vaultwire-client` Iced Desktop Foundation, Keyring & Server Switcher (`app.rs`, `state.rs`, `keyring_store.rs`, `servers.rs`, `transport.rs`):**
+  - Modeled the client connection lifecycle as an explicit `enum ClientState` (`NeedsKeySetup`, `ServerSelect`, `Connecting`, `Connected`, `Error`), making explorer/team/sharing actions structurally unreachable outside `Connected`.
+  - Implemented first-run `ed25519` keypair generation and persistence in the OS keyring (`keyring` crate) with a plain-English setup screen and one-click **"Copy Key to Send to Admin"** button.
+  - Added saved-server persistence (`servers.json` in the OS config directory via `directories`), `ws://`/`wss://` address validation, and a **Server Switcher** sidebar.
+  - Implemented the async SSH-over-WebSocket (`ws://` / `wss://`) client transport authenticating via the keyring key with zero username prompt and dismissible plain-English error toasts.
+  - Added unit and integration tests for saved-server persistence/switching, `ClientState` transition guards, and end-to-end client authentication against an in-process `vaultwire-server`.
+
 ## [0.8.0] - 2026-12-30
 
 ### Added

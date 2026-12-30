@@ -92,7 +92,7 @@ Execute one phase at a time following `AGENTS.md`. Commit and push atomically af
     - Add HTTP integration tests verifying: (1) unauthenticated requests redirect/reject, (2) wrong `VAULTWIRE_ADMIN_PASSWORD` fails, (3) creating users, attaching keys (rejecting duplicates), and managing teams persist to SQLite, and (4) revoking a key via the Admin UI disconnects an active SSH-over-WS session.
     - Run `cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps && cargo deny check licenses`.
 
-- [ ] **Phase 9: Iced Client Foundation, Keyring & Server Switcher (`v0.9.0`)**
+- [x] **Phase 9: Iced Client Foundation, Keyring & Server Switcher (`v0.9.0`)**
   - **Explicit Connection State Machine & Keyring (`vaultwire-client`):**
     - Model client state as a strict Rust `enum ClientState` (`NeedsKeySetup`, `ServerSelect`, `Connecting`, `Connected`, `Error`).
     - On first launch (`NeedsKeySetup`), generate an `ed25519` keypair, persist the private key in the OS keyring (Windows Credential Manager, macOS Keychain, Linux Secret Service), and show a plain-English setup screen with a one-click **"Copy Device Key"** button.
