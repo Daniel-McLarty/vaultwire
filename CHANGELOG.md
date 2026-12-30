@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-30
+
+### Added
+- **`vaultwire-db` (`identity.rs`, `vfs.rs`):**
+  - Added `update_file_blob` for updating file `blob_id` and `size_bytes` with `Permission::WRITE` enforcement.
+  - Added `list_team_summaries_for_user` and `list_team_members_for_user` for control-subsystem team queries.
+- **`vaultwire-server` SFTP & Encrypted Control Subsystems (`sftp/`, `control/`):**
+  - Implemented `VaultwireSftpHandler` (`sftp` SSH subsystem) keyed by `NodeId` and `upload/<parent_id>/<name>`, enforcing `Permission::READ`/`WRITE` and streaming bytes atomically to/from `BlobStore`.
+  - Implemented `run_control_subsystem` (`vaultwire-control` SSH subsystem) dispatching length-prefixed `ControlRequest` frames (`ListYourFiles`, `ListSharedWithYou`, `GetNodeInfo`, folder/file mutations, team queries, access-list inspection, and share grants/revokes).
+  - Wired both subsystems into `VaultwireSshHandler::subsystem_request` over the authenticated SSH-over-WS session.
+  - Added end-to-end Rust client-to-server integration tests over `ws://` verifying SFTP upload/download integrity, permission denials, `Your Files` / `Shared With You` (including standalone shared files), and live grant/revoke between two connected users.
+
 ## [0.6.0] - 2026-12-30
 
 ### Added

@@ -71,7 +71,7 @@ Execute one phase at a time following `AGENTS.md`. Commit and push atomically af
     - Add integration tests verifying: (1) valid keypair completes SSH-over-WS handshake and authenticates as the mapped `UserId`, (2) unknown key, disabled user, and wrong signature are rejected identically, (3) shell/exec channel requests are denied, and (4) calling `SessionRegistry::disconnect_key` drops an active connection immediately.
     - Run `cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps && cargo deny check licenses`.
 
-- [ ] **Phase 7: SFTP Data Subsystem & Encrypted Control Subsystem (`v0.7.0`)**
+- [x] **Phase 7: SFTP Data Subsystem & Encrypted Control Subsystem (`v0.7.0`)**
   - **SFTP Blob Streaming (`vaultwire-server`):**
     - Implement `src/sftp/` handling `open`, `read`, `write`, `stat`, and `close` keyed by `NodeId`, enforcing `Read`/`Write` permissions via `vaultwire-db` and streaming bytes to/from `blobs.rs`.
   - **Control Subsystem (`vaultwire-server`):**
