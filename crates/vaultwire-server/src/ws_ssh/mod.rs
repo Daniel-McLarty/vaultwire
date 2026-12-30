@@ -7,6 +7,8 @@ pub mod bridge;
 pub mod registry;
 
 #[cfg(test)]
+mod subsystem_tests;
+#[cfg(test)]
 mod tests;
 
 use std::net::SocketAddr;
@@ -30,6 +32,7 @@ use vaultwire_db::Connection;
 use self::auth::VaultwireSshHandler;
 use self::bridge::WsStreamAdapter;
 use self::registry::SessionRegistry;
+use crate::blobs::BlobStore;
 
 /// Default WebSocket-to-SSH listen address (`VAULTWIRE_WS_BIND`).
 pub const DEFAULT_WS_BIND: &str = "0.0.0.0:4722";
@@ -38,16 +41,18 @@ pub const DEFAULT_WS_BIND: &str = "0.0.0.0:4722";
 #[derive(Clone)]
 pub struct WsSshState {
     db: Arc<Mutex<Connection>>,
+    blobs: BlobStore,
     registry: SessionRegistry,
     ssh_config: Arc<russh::server::Config>,
 }
 
 impl WsSshState {
-    /// Builds a new [`WsSshState`] with the given SQLite connection, session registry,
-    /// and server `ed25519` host key.
+    /// Builds a new [`WsSshState`] with the given SQLite connection, blob store,
+    /// session registry, and server `ed25519` host key.
     #[must_use]
     pub fn new(
         db: Arc<Mutex<Connection>>,
+        blobs: BlobStore,
         registry: SessionRegistry,
         host_key: PrivateKey,
     ) -> Self {
@@ -63,6 +68,7 @@ impl WsSshState {
 
         Self {
             db,
+            blobs,
             registry,
             ssh_config: Arc::new(config),
         }
@@ -141,7 +147,12 @@ async fn ws_upgrade_handler(
 async fn handle_ws_connection(socket: WebSocket, state: WsSshState) {
     let adapter = WsStreamAdapter::new(socket);
     let (auth_tx, auth_rx) = oneshot::channel();
-    let handler = VaultwireSshHandler::new(state.db.clone(), state.registry.clone(), auth_tx);
+    let handler = VaultwireSshHandler::new(
+        state.db.clone(),
+        state.blobs.clone(),
+        state.registry.clone(),
+        auth_tx,
+    );
 
     let Ok(running) = russh::server::run_stream(state.ssh_config.clone(), adapter, handler).await
     else {

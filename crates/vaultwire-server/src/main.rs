@@ -16,7 +16,7 @@ async fn main() -> anyhow::Result<()> {
         .map(PathBuf::from)
         .unwrap_or_else(|_| PathBuf::from("./data"));
 
-    let _blobs = BlobStore::init(&data_dir).await?;
+    let blobs = BlobStore::init(&data_dir).await?;
     let host_key = load_or_generate_host_key(&data_dir).await?;
 
     let db_path = data_dir.join("vaultwire.db");
@@ -32,6 +32,7 @@ async fn main() -> anyhow::Result<()> {
 
     let state = WsSshState::new(
         Arc::new(Mutex::new(conn)),
+        blobs,
         SessionRegistry::new(),
         host_key,
     );

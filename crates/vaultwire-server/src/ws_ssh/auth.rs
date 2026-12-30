@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 
 //! `russh` server handler enforcing zero-enumeration `ed25519` challenge-response
-//! authentication and denying shell/exec channel requests.
+//! authentication, denying shell/exec requests, and dispatching the `sftp` and
+//! `vaultwire-control` subsystems.
 
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use russh::keys::ssh_key;
@@ -14,29 +16,37 @@ use vaultwire_core::models::{KeyId, UserId};
 use vaultwire_db::{resolve_key_to_active_user_and_key, Connection};
 
 use super::registry::SessionRegistry;
+use crate::blobs::BlobStore;
+use crate::control::{run_control_subsystem, CONTROL_SUBSYSTEM_NAME};
+use crate::sftp::VaultwireSftpHandler;
 
 /// Per-connection SSH server handler.
 pub struct VaultwireSshHandler {
     db: Arc<Mutex<Connection>>,
+    blobs: BlobStore,
     registry: SessionRegistry,
     session_handle_tx: Option<oneshot::Sender<watch::Receiver<bool>>>,
     session_id: Option<u64>,
     authenticated: Option<(UserId, KeyId)>,
+    channels: HashMap<ChannelId, Channel<Msg>>,
 }
 
 impl VaultwireSshHandler {
     /// Creates a new handler for an incoming WebSocket-backed SSH stream.
     pub fn new(
         db: Arc<Mutex<Connection>>,
+        blobs: BlobStore,
         registry: SessionRegistry,
         session_handle_tx: oneshot::Sender<watch::Receiver<bool>>,
     ) -> Self {
         Self {
             db,
+            blobs,
             registry,
             session_handle_tx: Some(session_handle_tx),
             session_id: None,
             authenticated: None,
+            channels: HashMap::new(),
         }
     }
 
@@ -60,7 +70,6 @@ impl Handler for VaultwireSshHandler {
     type Error = russh::Error;
 
     async fn auth_password(&mut self, _user: &str, _password: &str) -> Result<Auth, Self::Error> {
-        // Password authentication is permanently disabled.
         Ok(Auth::Reject {
             proceed_with_methods: None,
         })
@@ -71,8 +80,6 @@ impl Handler for VaultwireSshHandler {
         _user: &str,
         _public_key: &ssh_key::PublicKey,
     ) -> Result<Auth, Self::Error> {
-        // Always accept the key-offer probe so `russh` proceeds to cryptographic
-        // signature verification; never reveal whether a key exists in the DB here.
         Ok(Auth::Accept)
     }
 
@@ -116,7 +123,6 @@ impl Handler for VaultwireSshHandler {
 
                 Ok(Auth::Accept)
             }
-            // Unknown key, disabled user, or DB error: reject identically.
             Ok(None) | Err(_) => Ok(Auth::Reject {
                 proceed_with_methods: None,
             }),
@@ -125,10 +131,23 @@ impl Handler for VaultwireSshHandler {
 
     async fn channel_open_session(
         &mut self,
-        _channel: Channel<Msg>,
+        channel: Channel<Msg>,
         _session: &mut Session,
     ) -> Result<bool, Self::Error> {
-        Ok(self.authenticated.is_some())
+        if self.authenticated.is_none() {
+            return Ok(false);
+        }
+        self.channels.insert(channel.id(), channel);
+        Ok(true)
+    }
+
+    async fn channel_close(
+        &mut self,
+        channel: ChannelId,
+        _session: &mut Session,
+    ) -> Result<(), Self::Error> {
+        self.channels.remove(&channel);
+        Ok(())
     }
 
     async fn shell_request(
@@ -136,7 +155,6 @@ impl Handler for VaultwireSshHandler {
         channel: ChannelId,
         session: &mut Session,
     ) -> Result<(), Self::Error> {
-        // Zero shell execution invariant.
         let _ = session.channel_failure(channel);
         let _ = session.close(channel);
         Ok(())
@@ -148,7 +166,6 @@ impl Handler for VaultwireSshHandler {
         _data: &[u8],
         session: &mut Session,
     ) -> Result<(), Self::Error> {
-        // Zero remote command execution invariant.
         let _ = session.channel_failure(channel);
         let _ = session.close(channel);
         Ok(())
@@ -171,12 +188,40 @@ impl Handler for VaultwireSshHandler {
 
     async fn subsystem_request(
         &mut self,
-        channel: ChannelId,
-        _name: &str,
+        channel_id: ChannelId,
+        name: &str,
         session: &mut Session,
     ) -> Result<(), Self::Error> {
-        // SFTP and vaultwire-control subsystems are wired in Phase 7.
-        let _ = session.channel_failure(channel);
+        let Some((user_id, _)) = self.authenticated else {
+            let _ = session.channel_failure(channel_id);
+            return Ok(());
+        };
+
+        if name != "sftp" && name != CONTROL_SUBSYSTEM_NAME {
+            let _ = session.channel_failure(channel_id);
+            return Ok(());
+        }
+
+        let Some(channel) = self.channels.remove(&channel_id) else {
+            let _ = session.channel_failure(channel_id);
+            return Ok(());
+        };
+
+        let _ = session.channel_success(channel_id);
+        let stream = channel.into_stream();
+
+        if name == "sftp" {
+            let sftp = VaultwireSftpHandler::new(user_id, self.db.clone(), self.blobs.clone());
+            tokio::spawn(async move {
+                russh_sftp::server::run(stream, sftp).await;
+            });
+        } else {
+            let db = self.db.clone();
+            tokio::spawn(async move {
+                run_control_subsystem(stream, user_id, db).await;
+            });
+        }
+
         Ok(())
     }
 }

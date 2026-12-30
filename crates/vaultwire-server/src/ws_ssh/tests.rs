@@ -21,6 +21,7 @@ use vaultwire_db::{attach_key, create_user, disable_user, Connection};
 use super::bridge::{WsFrame, WsFrameKind, WsStreamAdapter};
 use super::registry::SessionRegistry;
 use super::{load_or_generate_host_key, router, WsSshState};
+use crate::blobs::BlobStore;
 
 const TEST_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -64,9 +65,10 @@ async fn spawn_test_server() -> (
     let host_key_2 = load_or_generate_host_key(tmp.path()).await.unwrap();
     assert_eq!(host_key.public_key(), host_key_2.public_key());
 
+    let blobs = BlobStore::init(tmp.path()).await.unwrap();
     let db = Arc::new(Mutex::new(Connection::open_in_memory().unwrap()));
     let registry = SessionRegistry::new();
-    let state = WsSshState::new(db.clone(), registry.clone(), host_key);
+    let state = WsSshState::new(db.clone(), blobs, registry.clone(), host_key);
 
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
