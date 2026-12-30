@@ -17,7 +17,7 @@ Execute one phase at a time following `AGENTS.md`. Commit and push atomically af
     - Add unit tests verifying: (1) `VirtualPath` rejects traversal (`../`, `a/../b`, `\`, `\0`), (2) `Permission` bitflag unions behave deterministically, and (3) valid `ssh-ed25519` keys parse and fingerprint identically regardless of trailing comment while non-ed25519/garbage keys fail cleanly.
     - Run `cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps && cargo deny check licenses`.
 
-- [ ] **Phase 2: Encrypted Control Protocol Definitions (`v0.2.0`)**
+- [x] **Phase 2: Encrypted Control Protocol Definitions (`v0.2.0`)**
   - **Versioned Control-Channel Schema (`vaultwire-core`):**
     - Define versioned request/response enums (`ControlRequest`, `ControlResponse`, `ControlError`) for the encrypted SSH control subsystem:
       - **Views:** `ListYourFiles { parent_id: Option<NodeId> }`, `ListSharedWithYou { parent_id: Option<NodeId> }`, `GetNodeInfo { node_id: NodeId }`.
