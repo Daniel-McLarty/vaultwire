@@ -875,3 +875,24 @@ pub fn revoke_access(
     );
     Ok(())
 }
+
+/// Returns the set of all `blob_id` UUIDs currently referenced by file nodes.
+///
+/// Used by the server's blob garbage collector to identify unreferenced blobs.
+pub fn list_all_blob_ids(conn: &Connection) -> Result<HashSet<Uuid>, DbError> {
+    let mut stmt = conn
+        .inner()
+        .prepare("SELECT blob_id FROM nodes WHERE blob_id IS NOT NULL")
+        .map_err(|e| map_db_error(e, "list_all_blob_ids prepare"))?;
+
+    let rows = stmt
+        .query_map([], |row| row.get::<_, String>(0))
+        .map_err(|e| map_db_error(e, "list_all_blob_ids query"))?;
+
+    let mut ids = HashSet::new();
+    for r in rows {
+        let s = r.map_err(|e| map_db_error(e, "list_all_blob_ids row"))?;
+        ids.insert(parse_uuid(&s, "blob_id")?);
+    }
+    Ok(ids)
+}

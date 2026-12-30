@@ -49,7 +49,8 @@ pub use models::NodeRecord;
 pub use schema::apply_migrations;
 pub use vfs::{
     create_file_node, create_folder, delete_node, get_node, get_node_access_list,
-    get_node_summary, grant_access, list_shared_with_you, list_your_files,
-    move_node, rename_node, resolve_effective_permissions, revoke_access,
+    get_node_summary, grant_access, list_all_blob_ids, list_shared_with_you,
+    list_your_files, move_node, rename_node, resolve_effective_permissions,
+    revoke_access,
 };
 
