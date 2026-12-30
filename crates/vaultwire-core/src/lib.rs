@@ -1,14 +1,14 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+// SPDX-License-Identifier: MPL-2.0
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+//! Core domain types, permissions, virtual path validation, and `ed25519` key
+//! primitives for Vaultwire.
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
-}
+pub mod error;
+pub mod keys;
+pub mod models;
+pub mod path;
+
+pub use error::CoreError;
+pub use keys::Ed25519PublicKey;
+pub use models::{KeyId, NodeId, Permission, TeamId, UserId};
+pub use path::VirtualPath;
