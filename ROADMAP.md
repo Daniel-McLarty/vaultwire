@@ -50,7 +50,7 @@ Execute one phase at a time following `AGENTS.md`. Commit and push atomically af
     - Add integration tests verifying: (1) a standalone shared file inside an unshared parent folder appears at the top level of `Shared With You`, (2) a file inside an already-shared folder does not duplicate at the top level of `Shared With You`, (3) team + direct permissions union properly, and (4) users without `Share` permission cannot grant or revoke access.
     - Run `cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps && cargo deny check licenses`.
 
-- [ ] **Phase 5: Sharded UUID Blob Store & Garbage Collection (`v0.5.0`)**
+- [x] **Phase 5: Sharded UUID Blob Store & Garbage Collection (`v0.5.0`)**
   - **Atomic Blob Storage (`vaultwire-server`):**
     - Implement `src/blobs.rs` storing all file bytes strictly at `<data_dir>/blobs/<first-2-hex>/<uuid>` (never accepting human filenames or virtual paths).
     - Implement atomic uploads: stream incoming bytes to `<data_dir>/tmp/<uuid>.part`, flush/sync, then atomically rename into `<data_dir>/blobs/<shard>/<uuid>` only on completion.

@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-30
+
+### Added
+- **`vaultwire-server` sharded UUID blob store and garbage collection (`blobs.rs`):**
+  - `BlobStore` storing file bytes strictly under `<data_dir>/blobs/<first-2-hex>/<uuid>`.
+  - Atomic upload staging via `BlobWriter` (`<data_dir>/tmp/<uuid>.part` -> `flush` + `sync_all` -> atomic `rename` on `commit()`, with automatic `.part` cleanup on drop).
+  - Streaming chunked reads (`open_read`, `read_all`) and `delete_blob`.
+  - Orphan garbage collection (`garbage_collect`, `garbage_collect_db`) backed by `vaultwire_db::list_all_blob_ids`, removing stale `.part` files and unreferenced blobs.
+  - Unit/integration tests verifying sharded layout, aborted upload cleanup, concurrent reads/writes, and garbage collection.
+
 ## [0.4.0] - 2026-12-30
 
 ### Added
