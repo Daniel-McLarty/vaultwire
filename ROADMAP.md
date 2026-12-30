@@ -28,7 +28,7 @@ Execute one phase at a time following `AGENTS.md`. Commit and push atomically af
     - Add unit tests verifying: (1) round-trip serialization/deserialization for every `ControlRequest` and `ControlResponse` variant, (2) oversized frame rejection, and (3) unknown protocol version handling.
     - Run `cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps && cargo deny check licenses`.
 
-- [ ] **Phase 3: SQLite Schema, Migrations & Identity/Team Store (`v0.3.0`)**
+- [x] **Phase 3: SQLite Schema, Migrations & Identity/Team Store (`v0.3.0`)**
   - **Schema & Additive Migrations (`vaultwire-db`):**
     - Implement SQLite connection bootstrap (WAL mode, `PRAGMA foreign_keys = ON`) and additive migrations for `users`, `user_keys` (`UNIQUE(public_key)` enforcing strict many-to-one mapping), `teams`, `team_members`, and `audit_log`.
   - **Identity & Team Queries (`vaultwire-db`):**
@@ -38,7 +38,7 @@ Execute one phase at a time following `AGENTS.md`. Commit and push atomically af
     - Add integration tests (in-memory/temp SQLite) verifying: (1) attaching the same public key to a second user fails with a typed duplicate-key error, (2) one user can hold multiple keys that all resolve to the same `UserId`, (3) revoking a key or disabling a user immediately breaks key resolution, and (4) migrations are idempotent on restart.
     - Run `cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps && cargo deny check licenses`.
 
-- [ ] **Phase 4: VFS Nodes, Effective Permissions & View Queries (`v0.4.0`)**
+- [x] **Phase 4: VFS Nodes, Effective Permissions & View Queries (`v0.4.0`)**
   - **VFS & ACL Schema (`vaultwire-db`):**
     - Add additive migrations for `nodes` (`node_id`, `parent_id`, `owner_id`, `name`, `kind` [`File`|`Folder`], `blob_id`, `size_bytes`, `created_at`, `updated_at`) and `node_permissions` (`node_id`, `target_user_id` / `target_team_id`, `permissions_mask`).
   - **Effective Permission Resolver & View Queries (`vaultwire-db`):**

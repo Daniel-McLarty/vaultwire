@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-30
+
+### Added
+- **`vaultwire-db` VFS nodes, effective permissions, and sharing queries:**
+  - Additive migrations for `nodes` (`node_id`, `parent_id`, `owner_id`, `name`, `kind`, `blob_id`, `size_bytes`, `created_at`, `updated_at`) and `node_permissions` (`node_id`, `target_user_id`, `target_team_id`, `permissions_mask`).
+  - `vfs.rs` module implementing VFS CRUD (`create_folder`, `create_file_node`, `get_node`, `get_node_summary`, `rename_node`, `move_node`, `delete_node`) with cycle detection and name validation.
+  - `resolve_effective_permissions` combining owner rights, direct user grants, team grants, and ancestor folder inheritance.
+  - `list_your_files` and `list_shared_with_you` view queries (surfacing standalone shared files at the top level of `Shared With You` without duplicating children of already-shared folders).
+  - `get_node_access_list`, `grant_access`, and `revoke_access` gated on owner or `Permission::SHARE`.
+  - Integration tests covering standalone shared files, folder inheritance without duplication, team + direct + ancestor permission unions, `SHARE` permission enforcement, and cycle prevention.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added
