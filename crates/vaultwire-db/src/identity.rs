@@ -281,6 +281,44 @@ pub fn resolve_key_to_active_user(
     Ok(row)
 }
 
+/// Resolves an OpenSSH public key string to `(UserRecord, key_id)` if and only if
+/// the key exists and the owning user is active.
+///
+/// Returns `Ok(None)` identically for unknown keys and disabled users (zero enumeration).
+pub fn resolve_key_to_active_user_and_key(
+    conn: &Connection,
+    public_key: &str,
+) -> Result<Option<(UserRecord, Uuid)>, DbError> {
+    let row = conn
+        .inner()
+        .query_row(
+            r#"
+            SELECT u.id, u.name, u.is_active, u.created_at, u.updated_at, k.id
+            FROM user_keys k
+            JOIN users u ON u.id = k.user_id
+            WHERE k.public_key = ?1 AND u.is_active = 1
+            "#,
+            params![public_key],
+            |row| {
+                let user = UserRecord {
+                    id: Uuid::parse_str(&row.get::<_, String>(0)?)
+                        .map_err(|_| rusqlite::Error::QueryReturnedNoRows)?,
+                    name: row.get(1)?,
+                    is_active: row.get::<_, i64>(2)? != 0,
+                    created_at: row.get(3)?,
+                    updated_at: row.get(4)?,
+                };
+                let key_id = Uuid::parse_str(&row.get::<_, String>(5)?)
+                    .map_err(|_| rusqlite::Error::QueryReturnedNoRows)?;
+                Ok((user, key_id))
+            },
+        )
+        .optional()
+        .map_err(|e| map_db_error(e, "resolve_key_to_active_user_and_key"))?;
+
+    Ok(row)
+}
+
 /// Revokes (deletes) a key record by its canonical public key string.
 ///
 /// Returns `DbError::KeyNotFound` if the key does not exist.

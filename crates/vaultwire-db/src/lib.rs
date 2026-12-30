@@ -42,8 +42,9 @@ pub use identity::{
     attach_key, create_team, create_user, disable_user, enable_user,
     grant_team_membership, list_teams_for_user, list_user_keys, list_users,
     remove_team_membership, rename_team, resolve_key_to_active_user,
-    revoke_key, revoke_team_membership, update_team_name, Connection,
-    UserRecord, UserKeyRecord, TeamRecord, TeamMemberRecord,
+    resolve_key_to_active_user_and_key, revoke_key, revoke_team_membership,
+    update_team_name, Connection, TeamMemberRecord, TeamRecord, UserKeyRecord,
+    UserRecord,
 };
 pub use models::NodeRecord;
 pub use schema::apply_migrations;
