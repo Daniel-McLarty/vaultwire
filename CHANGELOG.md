@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0] - 2026-12-30
+
+### Added
+- **`vaultwire-client` File Explorer, Transfers, Teams & Sharing UI (`app.rs`, `state.rs`, `control_client.rs`, `transfers.rs`):**
+  - Added `control_client::send_control_request` over the encrypted `vaultwire-control` subsystem with plain-English error mapping.
+  - Added `transfers::run_upload` and `transfers::run_download` for chunked SFTP streaming with live progress updates and cancellation.
+  - Built the **Your Files** and **Shared With You** views (distinguishing shared folders and standalone shared files), breadcrumb navigation, and folder/file actions (`New Folder`, `Upload File`, `Download`, `Rename`, `Move`, `Delete`).
+  - Added the **Teams** view listing the user's teams and members.
+  - Added the per-item **Access & Sharing** modal showing owner, users, teams, and permission badges, with `Read`/`Write`/`Delete`/`Share` grant and revoke controls gated on `Permission::SHARE`.
+  - Added unit and integration tests for breadcrumb navigation, `Shared With You` switching, `Permission::SHARE` gating, transfer error toasts, control subsystem round-trips, and chunked upload/download integrity.
+
 ## [0.9.0] - 2026-12-30
 
 ### Added

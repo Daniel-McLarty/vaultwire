@@ -103,7 +103,7 @@ Execute one phase at a time following `AGENTS.md`. Commit and push atomically af
     - Add unit/integration tests verifying: (1) saved-server config persistence and switching, (2) state machine prevents explorer messages outside `Connected`, and (3) client transport authenticates against an in-process `vaultwire-server`.
     - Run `cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps && cargo deny check licenses`.
 
-- [ ] **Phase 10: Iced File Explorer, Transfers, Teams & Sharing UI (`v0.10.0`)**
+- [x] **Phase 10: Iced File Explorer, Transfers, Teams & Sharing UI (`v0.10.0`)**
   - **File Explorer & Transfer Queue (`vaultwire-client`):**
     - Build the top-level **Your Files** and **Shared With You** views (displaying both shared folders and standalone shared files clearly), breadcrumb navigation, and folder/file actions (`New Folder`, `Upload`, `Download`, `Rename`, `Move`, `Delete`).
     - Implement background chunked upload/download tasks with live progress bars and cancel support.
