@@ -15,3 +15,19 @@ This project uses open-source Rust crates from crates.io. A full, up-to-date lis
 | `sha2` | MIT OR Apache-2.0 | SHA-256 public key fingerprinting |
 | `thiserror` | MIT OR Apache-2.0 | Typed domain error definitions |
 | `uuid` | Apache-2.0 OR MIT | Strongly typed `UserId`, `TeamId`, `NodeId`, and `KeyId` identifiers |
+
+## Additional Workspace & Client Dependencies (`v0.9.0`)
+
+| Crate | License | Usage |
+| :--- | :--- | :--- |
+| `anyhow` | MIT OR Apache-2.0 | Application-level error context |
+| `async-trait` | MIT OR Apache-2.0 | Async trait implementations for SSH client/server handlers |
+| `axum` | MIT | HTTP/WebSocket server and built-in Admin WebUI |
+| `directories` | MIT OR Apache-2.0 | OS-native config directory resolution for saved servers |
+| `futures-util` | MIT OR Apache-2.0 | Async stream/sink adapters |
+| `iced` | MIT | Cross-platform desktop GUI |
+| `keyring` | MIT OR Apache-2.0 | OS keyring storage for client device keys |
+| `rusqlite` | MIT | Embedded SQLite persistence |
+| `russh` / `russh-sftp` | Apache-2.0 | Pure-Rust SSH and SFTP protocol implementation |
+| `tokio` | MIT | Async runtime |
+| `tokio-tungstenite` | MIT | Async WebSocket client/server transport (`ws://` and `wss://`) |
