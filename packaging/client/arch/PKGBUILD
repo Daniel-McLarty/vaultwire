@@ -11,9 +11,9 @@ depends=('gcc-libs' 'glibc' 'libx11' 'libxcb' 'libxkbcommon' 'wayland' 'vulkan-i
 source=()
 
 package() {
-  install -Dm755 "${STARTDIR}/vaultwire-client" "${pkgdir}/usr/bin/vaultwire-client"
-  install -Dm644 "${STARTDIR}/vaultwire-client.desktop" "${pkgdir}/usr/share/applications/vaultwire-client.desktop"
-  install -Dm644 "${STARTDIR}/vaultwire.png" "${pkgdir}/usr/share/icons/hicolor/512x512/apps/vaultwire.png"
-  install -Dm644 "${STARTDIR}/vaultwire.svg" "${pkgdir}/usr/share/icons/hicolor/scalable/apps/vaultwire.svg"
-  install -Dm644 "${STARTDIR}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm755 "${startdir}/vaultwire-client" "${pkgdir}/usr/bin/vaultwire-client"
+  install -Dm644 "${startdir}/vaultwire-client.desktop" "${pkgdir}/usr/share/applications/vaultwire-client.desktop"
+  install -Dm644 "${startdir}/vaultwire.png" "${pkgdir}/usr/share/icons/hicolor/512x512/apps/vaultwire.png"
+  install -Dm644 "${startdir}/vaultwire.svg" "${pkgdir}/usr/share/icons/hicolor/scalable/apps/vaultwire.svg"
+  install -Dm644 "${startdir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }

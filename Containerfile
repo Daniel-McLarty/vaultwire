@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Multi-stage rootless OCI image for vaultwire-server.
 
-FROM docker.io/library/rust:1.86-bookworm AS builder
+FROM docker.io/library/rust:1-bookworm AS builder
 
 WORKDIR /src
 
