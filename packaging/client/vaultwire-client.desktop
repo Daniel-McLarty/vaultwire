@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Vaultwire
+Comment=Zero-trust encrypted file sharing client
+Exec=vaultwire-client
+Icon=vaultwire
+Terminal=false
+Categories=Network;FileTransfer;Utility;
+Keywords=vaultwire;files;encrypted;sftp;ssh;
+StartupWMClass=vaultwire-client

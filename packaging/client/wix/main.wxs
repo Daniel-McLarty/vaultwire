@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Vaultwire"
+           Manufacturer="Vaultwire Contributors"
+           Version="$(var.Version)"
+           UpgradeCode="7B2C5D8A-4E1F-4B9A-9D3E-1C6F8A2B4D7E"
+           Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Vaultwire is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="VaultwireIcon" SourceFile="assets\vaultwire.ico" />
+    <Property Id="ARPPRODUCTICON" Value="VaultwireIcon" />
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="Vaultwire">
+        <Component Id="VaultwireBinary" Guid="A1D4E7B2-9C3F-4A8E-B5D1-2F7E9C4A6B8D">
+          <File Id="VaultwireExe" Source="target\release\vaultwire-client.exe" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Vaultwire">
+        <Component Id="ApplicationShortcut" Guid="C3E6F9A1-2B5D-4C8F-A7E2-9D1B4F6C8E3A">
+          <Shortcut Id="ApplicationStartMenuShortcut"
+                    Name="Vaultwire"
+                    Description="Zero-trust encrypted file sharing client"
+                    Target="[INSTALLFOLDER]vaultwire-client.exe"
+                    WorkingDirectory="INSTALLFOLDER"
+                    Icon="VaultwireIcon" />
+          <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+          <RegistryValue Root="HKCU" Key="Software\Vaultwire" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="Vaultwire Desktop Client" Level="1">
+      <ComponentRef Id="VaultwireBinary" />
+      <ComponentRef Id="ApplicationShortcut" />
+    </Feature>
+  </Package>
+</Wix>

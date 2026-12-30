@@ -3,6 +3,31 @@ name = "vaultwire-client"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Self-hosted zero-trust encrypted file-sharing desktop client"
+homepage = "https://github.com/Daniel-McLarty/vaultwire"
+repository = "https://github.com/Daniel-McLarty/vaultwire"
+
+[package.metadata.deb]
+maintainer = "Vaultwire Contributors"
+copyright = "2026 Vaultwire Contributors"
+license-file = ["../../LICENSE", "0"]
+section = "net"
+priority = "optional"
+depends = "$auto"
+assets = [
+    ["../../target/release/vaultwire-client", "usr/bin/", "755"],
+    ["../../packaging/client/vaultwire-client.desktop", "usr/share/applications/", "644"],
+    ["../../assets/vaultwire.png", "usr/share/icons/hicolor/512x512/apps/vaultwire.png", "644"],
+    ["../../assets/vaultwire.svg", "usr/share/icons/hicolor/scalable/apps/vaultwire.svg", "644"],
+]
+
+[package.metadata.generate-rpm]
+assets = [
+    { source = "target/release/vaultwire-client", dest = "/usr/bin/vaultwire-client", mode = "755" },
+    { source = "packaging/client/vaultwire-client.desktop", dest = "/usr/share/applications/vaultwire-client.desktop", mode = "644" },
+    { source = "assets/vaultwire.png", dest = "/usr/share/icons/hicolor/512x512/apps/vaultwire.png", mode = "644" },
+    { source = "assets/vaultwire.svg", dest = "/usr/share/icons/hicolor/scalable/apps/vaultwire.svg", mode = "644" },
+]
 
 [dependencies]
 anyhow = "1"
