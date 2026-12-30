@@ -33,6 +33,22 @@ pub enum DbError {
     #[error("key not found: {0}")]
     KeyNotFound(String),
 
+    /// The requested VFS node was not found.
+    #[error("node not found: {0}")]
+    NodeNotFound(String),
+
+    /// The actor lacks the required permission on the target node.
+    #[error("permission denied: {0}")]
+    PermissionDenied(String),
+
+    /// The target parent folder is invalid (e.g. a file or descendant cycle).
+    #[error("invalid parent node: {0}")]
+    InvalidParent(String),
+
+    /// A node with the same name already exists in the destination folder.
+    #[error("duplicate node name: {0}")]
+    DuplicateNodeName(String),
+
     /// A database row was missing or a query returned unexpected data.
     #[error("database error: {0}")]
     Database(String),

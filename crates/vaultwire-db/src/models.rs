@@ -3,6 +3,7 @@
 //! Database model structs for users, keys, teams, and audit entries.
 
 use uuid::Uuid;
+use vaultwire_core::protocol::NodeKind;
 
 /// A persisted user record.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -69,4 +70,27 @@ pub struct AuditEntry {
     pub detail: Option<String>,
     /// Unix timestamp (seconds) when the action was logged.
     pub created_at: i64,
+}
+
+/// A persisted virtual filesystem node (file or folder).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NodeRecord {
+    /// UUID identifier of the node.
+    pub node_id: Uuid,
+    /// Optional parent folder UUID (`None` for root items).
+    pub parent_id: Option<Uuid>,
+    /// Owner user UUID.
+    pub owner_id: Uuid,
+    /// Display name of the file or folder.
+    pub name: String,
+    /// Whether this node is a file or folder.
+    pub kind: NodeKind,
+    /// Optional backing UUID blob identifier (files only).
+    pub blob_id: Option<Uuid>,
+    /// File size in bytes (`0` for folders).
+    pub size_bytes: u64,
+    /// Unix timestamp (seconds) when the node was created.
+    pub created_at: i64,
+    /// Unix timestamp (seconds) when the node was last updated.
+    pub updated_at: i64,
 }

@@ -23,7 +23,7 @@ pub struct Connection {
 }
 
 /// Returns the current Unix timestamp in seconds.
-fn now_seconds() -> i64 {
+pub(crate) fn now_seconds() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .expect("system clock before epoch")
@@ -510,7 +510,7 @@ pub fn list_teams_for_user(conn: &mut Connection, user_id: Uuid) -> Result<Vec<T
 // Internal helpers
 // ------------------------------------------------------------------
 
-fn log_audit(
+pub(crate) fn log_audit(
     conn: &mut Connection,
     user_id: Option<Uuid>,
     action: &str,
