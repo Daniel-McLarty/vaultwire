@@ -27,6 +27,7 @@ This project uses open-source Rust crates from crates.io. A full, up-to-date lis
 | `futures-util` | MIT OR Apache-2.0 | Async stream/sink adapters |
 | `iced` | MIT | Cross-platform desktop GUI |
 | `keyring` | MIT OR Apache-2.0 | OS keyring storage for client device keys |
+| `rfd` | MIT | Native file open/save dialogs for client uploads and downloads |
 | `rusqlite` | MIT | Embedded SQLite persistence |
 | `russh` / `russh-sftp` | Apache-2.0 | Pure-Rust SSH and SFTP protocol implementation |
 | `tokio` | MIT | Async runtime |
