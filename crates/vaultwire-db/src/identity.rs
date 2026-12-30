@@ -339,6 +339,48 @@ pub fn revoke_key(conn: &mut Connection, public_key: &str) -> Result<(), DbError
     Ok(())
 }
 
+/// Revokes (deletes) a key record by its `key_id` and returns the removed [`UserKeyRecord`].
+///
+/// Returns `DbError::KeyNotFound` if the key does not exist.
+pub fn revoke_key_by_id(conn: &mut Connection, key_id: Uuid) -> Result<UserKeyRecord, DbError> {
+    let key_id_str = key_id.to_string();
+    let record: Option<UserKeyRecord> = conn
+        .inner()
+        .query_row(
+            "SELECT id, user_id, public_key, label, created_at FROM user_keys WHERE id = ?1",
+            params![key_id_str],
+            |row| {
+                let id_str: String = row.get(0)?;
+                let uid_str: String = row.get(1)?;
+                Ok(UserKeyRecord {
+                    id: Uuid::parse_str(&id_str)
+                        .map_err(|_| rusqlite::Error::QueryReturnedNoRows)?,
+                    user_id: Uuid::parse_str(&uid_str)
+                        .map_err(|_| rusqlite::Error::QueryReturnedNoRows)?,
+                    public_key: row.get(2)?,
+                    label: row.get(3)?,
+                    created_at: row.get(4)?,
+                })
+            },
+        )
+        .optional()
+        .map_err(|e| map_db_error(e, "revoke_key_by_id select"))?;
+
+    let record = record.ok_or_else(|| DbError::KeyNotFound(key_id_str.clone()))?;
+
+    conn.inner_mut()
+        .execute("DELETE FROM user_keys WHERE id = ?1", params![key_id_str])
+        .map_err(|e| map_db_error(e, "revoke_key_by_id delete"))?;
+
+    log_audit(
+        conn,
+        Some(record.user_id),
+        "key.revoked",
+        Some(format!("revoked key '{}'", record.id)),
+    );
+    Ok(record)
+}
+
 
 // ------------------------------------------------------------------
 // Team CRUD
@@ -628,6 +670,66 @@ pub fn list_team_members_for_user(
 
     rows.collect::<Result<Vec<_>, _>>()
         .map_err(|e| map_db_error(e, "list_team_members_for_user row"))
+}
+
+/// Lists all teams ordered alphabetically by name (for administrative views).
+pub fn list_all_teams(conn: &Connection) -> Result<Vec<TeamRecord>, DbError> {
+    let mut stmt = conn
+        .inner()
+        .prepare(
+            "SELECT id, name, created_at, updated_at
+             FROM teams
+             ORDER BY name COLLATE NOCASE ASC",
+        )
+        .map_err(|e| map_db_error(e, "list_all_teams prepare"))?;
+
+    let rows = stmt
+        .query_map([], |row| {
+            let id_str: String = row.get(0)?;
+            Ok(TeamRecord {
+                id: Uuid::parse_str(&id_str)
+                    .map_err(|_| rusqlite::Error::QueryReturnedNoRows)?,
+                name: row.get(1)?,
+                created_at: row.get(2)?,
+                updated_at: row.get(3)?,
+            })
+        })
+        .map_err(|e| map_db_error(e, "list_all_teams query"))?;
+
+    rows.collect::<Result<Vec<_>, _>>()
+        .map_err(|e| map_db_error(e, "list_all_teams row"))
+}
+
+/// Lists all members of `team_id` ordered alphabetically by name (for administrative views).
+pub fn list_team_members(conn: &Connection, team_id: Uuid) -> Result<Vec<UserRecord>, DbError> {
+    let mut stmt = conn
+        .inner()
+        .prepare(
+            "SELECT u.id, u.name, u.is_active, u.created_at, u.updated_at
+             FROM team_members tm
+             JOIN users u ON u.id = tm.user_id
+             WHERE tm.team_id = ?1
+             ORDER BY u.name COLLATE NOCASE ASC",
+        )
+        .map_err(|e| map_db_error(e, "list_team_members prepare"))?;
+
+    let rows = stmt
+        .query_map(params![team_id.to_string()], |row| {
+            let id_str: String = row.get(0)?;
+            let is_active_int: i64 = row.get(2)?;
+            Ok(UserRecord {
+                id: Uuid::parse_str(&id_str)
+                    .map_err(|_| rusqlite::Error::QueryReturnedNoRows)?,
+                name: row.get(1)?,
+                is_active: is_active_int != 0,
+                created_at: row.get(3)?,
+                updated_at: row.get(4)?,
+            })
+        })
+        .map_err(|e| map_db_error(e, "list_team_members query"))?;
+
+    rows.collect::<Result<Vec<_>, _>>()
+        .map_err(|e| map_db_error(e, "list_team_members row"))
 }
 
 // ------------------------------------------------------------------

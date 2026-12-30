@@ -232,4 +232,43 @@ fn duplicate_key_error_is_typed() {
         other => panic!("expected DuplicateKey, got {other:?}"),
     }
 }
+
+#[test]
+fn revoke_key_by_id_removes_key_and_returns_record() {
+    let mut conn = Connection::open_in_memory().unwrap();
+    let alice = create_user(&mut conn, "Alice").unwrap();
+    let key = sample_key_str(70);
+    let attached = attach_key(&mut conn, alice.id, &key, "Studio Mac").unwrap();
+
+    let removed = super::identity::revoke_key_by_id(&mut conn, attached.id).unwrap();
+    assert_eq!(removed.id, attached.id);
+    assert_eq!(removed.user_id, alice.id);
+    assert!(list_user_keys(&mut conn, alice.id).unwrap().is_empty());
+
+    let missing = super::identity::revoke_key_by_id(&mut conn, attached.id).unwrap_err();
+    assert!(matches!(missing, DbError::KeyNotFound(_)));
+}
+
+#[test]
+fn list_all_teams_and_members_return_sorted_records() {
+    let mut conn = Connection::open_in_memory().unwrap();
+    let bob = create_user(&mut conn, "Bob").unwrap();
+    let alice = create_user(&mut conn, "Alice").unwrap();
+    let zed_team = create_team(&mut conn, "Zed").unwrap();
+    let alpha_team = create_team(&mut conn, "Alpha").unwrap();
+
+    grant_team_membership(&mut conn, alpha_team.id, bob.id).unwrap();
+    grant_team_membership(&mut conn, alpha_team.id, alice.id).unwrap();
+
+    let teams = super::identity::list_all_teams(&conn).unwrap();
+    assert_eq!(teams.len(), 2);
+    assert_eq!(teams[0].id, alpha_team.id);
+    assert_eq!(teams[1].id, zed_team.id);
+
+    let members = super::identity::list_team_members(&conn, alpha_team.id).unwrap();
+    assert_eq!(members.len(), 2);
+    assert_eq!(members[0].id, alice.id);
+    assert_eq!(members[1].id, bob.id);
+}
+
 use super::error::DbError;
