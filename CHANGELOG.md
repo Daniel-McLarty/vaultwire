@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-30
+
+### Added
+- **`vaultwire-db` SQLite schema, migrations, and identity store:**
+  - Additive migration SQL via `schema.rs` with idempotent `CREATE TABLE IF NOT EXISTS`.
+  - Domain models: `users`, `user_keys` (unique public key enforcing strict many-to-one), `teams`, `team_members`, and `audit_log`.
+  - `identity.rs` CRUD operations: `create_user`, `list_users`, `disable_user`, `enable_user`, `delete_user`, `attach_key`, `detach_key`, `resolve_key_to_active_user`, `create_team`, `rename_team`, `delete_team`, `grant_team_membership`, `remove_team_membership`, `list_user_keys`, `list_teams_for_user`.
+  - Zero enumeration via `resolve_key_to_active_user` returning `None` for both unknown keys and disabled users.
+  - Typed `DbError` error enum in `error.rs` with `map_db_error` helper.
+  - Comprehensive integration tests covering user lifecycle, key uniqueness, team CRUD, membership, zero enumeration, idempotent migrations, and typed error propagation.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added
