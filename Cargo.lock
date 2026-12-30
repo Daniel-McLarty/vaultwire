@@ -5318,7 +5318,7 @@ dependencies = [
 
 [[package]]
 name = "vaultwire-client"
-version = "0.10.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -5343,7 +5343,7 @@ dependencies = [
 
 [[package]]
 name = "vaultwire-core"
-version = "0.10.0"
+version = "1.0.0"
 dependencies = [
  "base64",
  "bitflags 2.13.3",
@@ -5356,7 +5356,7 @@ dependencies = [
 
 [[package]]
 name = "vaultwire-db"
-version = "0.10.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "rusqlite",
@@ -5369,7 +5369,7 @@ dependencies = [
 
 [[package]]
 name = "vaultwire-server"
-version = "0.10.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "async-trait",

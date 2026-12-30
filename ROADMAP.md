@@ -115,13 +115,31 @@ Execute one phase at a time following `AGENTS.md`. Commit and push atomically af
     - Add unit tests verifying: (1) `Your Files` and `Shared With You` state transitions and breadcrumb navigation, (2) sharing modal actions are disabled when the user lacks `Share` permission, and (3) transfer progress/error states surface dismissible toasts without crashing.
     - Run `cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps && cargo deny check licenses`.
 
-- [ ] **Phase 11: Docker/OCI Image, Unraid CA Template & CI/CD (`v1.0.0`)**
+- [x] **Phase 11: Docker/OCI Image, Unraid CA Template, Native Client Packaging & CI/CD (`v1.0.0`)**
   - **Containerization & Unraid Packaging (Root & `packaging/unraid/`):**
     - Author multi-stage rootless `Containerfile` (RHEL/AlmaLinux UBI or distroless base, SELinux-safe `/data` mount, exposing `4722` and `4780`).
     - Finalize `docker-compose.yml` and `packaging/unraid/vaultwire.xml` Unraid Community Applications template.
-  - **CI/CD & Documentation (`.github/workflows/` & `README.md`):**
-    - Add `.github/workflows/ci.yml` (workspace test, clippy, rustdoc, `cargo-deny`) and `.github/workflows/release.yml` (building & pushing multi-arch `linux/amd64` + `linux/arm64` images to GHCR alongside cross-platform `vaultwire-client` binaries for Linux, Windows, and macOS).
-    - Write clear operator and user documentation in `README.md` (Docker/Unraid setup, Cloudflare WebSocket proxy notes, and client onboarding).
+  - **Native Client Packaging (`packaging/client/`):**
+    - Add packaging configs/scripts for `vaultwire-client` producing:
+      - **macOS:** `.dmg` installer (`vaultwire-client-<version>-<arch>.dmg`).
+      - **Windows:** `.msi` installer (`vaultwire-client-<version>-x64.msi`) via WiX / `cargo-wix`.
+      - **Debian / Ubuntu:** `.deb` package (`vaultwire-client_<version>_amd64.deb`) via `cargo-deb`.
+      - **RHEL / Fedora:** `.rpm` package (`vaultwire-client-<version>-1.x86_64.rpm`) via `cargo-generate-rpm`.
+      - **Arch Linux:** `.pkg.tar.zst` package (`vaultwire-client-<version>-1-x86_64.pkg.tar.zst`) with `PKGBUILD`.
+      - **Universal Linux:** `.AppImage` (`vaultwire-client-<version>-x86_64.AppImage`).
+    - Include desktop entry (`.desktop`) and icon metadata so Linux packages integrate cleanly into application launchers.
+  - **CI/CD & GitHub Release Automation (`.github/workflows/` & `README.md`):**
+    - Add `.github/workflows/ci.yml` running workspace tests, `clippy -- -D warnings`, `rustdoc`, and `cargo-deny`.
+    - Add `.github/workflows/release.yml` triggered on `v*` tags that:
+      - Builds and pushes multi-arch (`linux/amd64` + `linux/arm64`) `vaultwire-server` images to GHCR.
+      - Builds and uploads all six client artifacts (`.dmg`, `.msi`, `.deb`, `.rpm`, `.pkg.tar.zst`, `.AppImage`) to the GitHub Release.
+      - Generates and uploads a `SHA256SUMS.txt` file **and** individual `.sha256` sidecar files covering every single installer/package.
+      - Creates the GitHub Release titled exactly **`Vaultwire v1.0.0`** (dynamically `Vaultwire <tag>` for future releases) with rich release notes containing:
+        1. An overview of what Vaultwire is and what `v1.0.0` includes (server, Admin WebUI, and desktop client).
+        2. Clear, copy-pasteable install and verification instructions by OS/distro (macOS `.dmg`, Windows `.msi`, Debian/Ubuntu `.deb`, RHEL/Fedora `.rpm`, Arch `.pkg.tar.zst`, and `.AppImage`).
+        3. The inline SHA-256 hash table for every install method alongside `SHA256SUMS.txt`.
+    - Update `README.md` with Docker/Unraid setup, Cloudflare WebSocket proxy notes, and the same per-OS/distro client installation & SHA-256 verification steps.
   - **Tests & Release (`v1.0.0`):**
     - Verify `Containerfile` builds cleanly and boots with `VAULTWIRE_ADMIN_PASSWORD` + `/data` volume.
+    - Verify packaging configs/scripts produce valid metadata and checksum generation works cleanly.
     - Run `cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps && cargo deny check licenses`.

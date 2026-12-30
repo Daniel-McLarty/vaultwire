@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-30
+
+### Added
+- **Containerization & Unraid Packaging (`Containerfile`, `docker-compose.yml`, `packaging/unraid/vaultwire.xml`):**
+  - Added multi-stage rootless `Containerfile` (`gcr.io/distroless/cc-debian12:nonroot`, UID `65532`, SELinux-safe `/data` volume, exposing `4722` and `4780`).
+  - Added `docker-compose.yml` and `.dockerignore` for single-command deployment.
+  - Added `packaging/unraid/vaultwire.xml` Unraid Community Applications template.
+- **Native Client Packaging & Icons (`assets/`, `packaging/client/`, `crates/vaultwire-client/Cargo.toml`):**
+  - Added vector and raster application icons (`vaultwire.svg`, `vaultwire.png`, `vaultwire.ico`, `vaultwire.icns`) and Linux desktop entry (`vaultwire-client.desktop`).
+  - Added packaging configurations and build scripts for macOS (`.dmg`), Windows (`.msi` via WiX v4), Debian/Ubuntu (`.deb` via `cargo-deb`), RHEL/Fedora (`.rpm` via `cargo-generate-rpm`), Arch Linux (`.pkg.tar.zst` via `PKGBUILD`), Universal Linux (`.AppImage`), and `generate-checksums.sh` (`SHA256SUMS.txt` + `.sha256` sidecars).
+- **CI/CD & Documentation (`.github/workflows/`, `README.md`):**
+  - Added `.github/workflows/ci.yml` running workspace tests, `clippy`, `rustdoc`, and `cargo-deny`.
+  - Added `.github/workflows/release.yml` building multi-arch (`linux/amd64`, `linux/arm64`) server OCI images, all six client installers/packages, `SHA256SUMS.txt` + `.sha256` sidecars, and publishing `Vaultwire <tag>` GitHub Releases.
+  - Updated `README.md` with Docker/Unraid setup, Cloudflare WebSocket proxy notes, and per-OS/distro client installation & SHA-256 verification steps.
+
 ## [0.10.0] - 2026-12-30
 
 ### Added
