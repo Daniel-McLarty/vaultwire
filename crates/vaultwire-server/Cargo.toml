@@ -6,10 +6,16 @@ license.workspace = true
 
 [dependencies]
 anyhow = "1"
-tokio = { version = "1", features = ["fs", "io-util", "macros", "rt-multi-thread"] }
+async-trait = "0.1"
+axum = { version = "0.8", features = ["ws"] }
+bytes = "1"
+futures-util = "0.3"
+russh = "0.49"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "sync"] }
 uuid = { workspace = true }
+vaultwire-core = { path = "../vaultwire-core" }
 vaultwire-db = { path = "../vaultwire-db" }
 
 [dev-dependencies]
 tempfile = "3"
-vaultwire-core = { path = "../vaultwire-core" }
+tokio-tungstenite = "0.26"

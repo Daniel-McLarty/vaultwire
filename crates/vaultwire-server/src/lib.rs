@@ -4,3 +4,4 @@
 //! SFTP/control subsystems, and built-in Admin WebUI.
 
 pub mod blobs;
+pub mod ws_ssh;
