@@ -4,7 +4,7 @@ Execute one phase at a time following `AGENTS.md`. Commit and push atomically af
 
 ---
 
-- [ ] **Phase 1: Workspace Foundation, License Policy & Core Domain Models (`v0.1.0`)**
+- [x] **Phase 1: Workspace Foundation, License Policy & Core Domain Models (`v0.1.0`)**
   - **Workspace & Compliance Setup (Root):**
     - Create a concise initial `README.md` covering what Vaultwire is, the 4-crate workspace layout, basic build/test commands, and MPL-2.0 license notice (expanded in Phase 11 with Docker/Unraid deployment and client onboarding docs).
     - Initialize the 4-crate workspace (`vaultwire-core`, `vaultwire-db`, `vaultwire-server`, `vaultwire-client`), MPL-2.0 `LICENSE`, `deny.toml` (enforcing MPL-2.0-compatible licenses), `THIRD_PARTY_NOTICES.md`, and `.gitignore` (excluding `/target`, `*.db`, `*.sqlite*`, `data/`, `.env`).
