@@ -896,3 +896,43 @@ pub fn list_all_blob_ids(conn: &Connection) -> Result<HashSet<Uuid>, DbError> {
     }
     Ok(ids)
 }
+
+/// Updates the backing `blob_id` and `size_bytes` for an existing file node.
+///
+/// Requires `Permission::WRITE` on `node_id` and verifies the node is a file.
+pub fn update_file_blob(
+    conn: &mut Connection,
+    actor_id: UserId,
+    node_id: NodeId,
+    new_blob_id: Uuid,
+    new_size_bytes: u64,
+) -> Result<NodeRecord, DbError> {
+    let node = get_node(conn, node_id)?;
+    if node.kind != NodeKind::File {
+        return Err(DbError::InvalidParent(format!(
+            "node {node_id} is not a file"
+        )));
+    }
+    let perms = resolve_effective_permissions(conn, actor_id, node_id)?;
+    if !perms.can_write() {
+        return Err(DbError::PermissionDenied(format!(
+            "user {actor_id} cannot write to file {node_id}"
+        )));
+    }
+
+    let now = now_seconds();
+    let size_i64 = i64::try_from(new_size_bytes).unwrap_or(i64::MAX);
+    conn.inner_mut()
+        .execute(
+            "UPDATE nodes SET blob_id = ?1, size_bytes = ?2, updated_at = ?3 WHERE node_id = ?4",
+            params![
+                new_blob_id.to_string(),
+                size_i64,
+                now,
+                node_id.into_uuid().to_string(),
+            ],
+        )
+        .map_err(|e| map_db_error(e, "update_file_blob"))?;
+
+    get_node(conn, node_id)
+}

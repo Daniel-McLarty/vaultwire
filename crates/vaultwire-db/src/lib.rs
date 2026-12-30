@@ -40,11 +40,12 @@ mod vfs_tests;
 pub use error::DbError;
 pub use identity::{
     attach_key, create_team, create_user, disable_user, enable_user,
-    grant_team_membership, list_teams_for_user, list_user_keys, list_users,
-    remove_team_membership, rename_team, resolve_key_to_active_user,
-    resolve_key_to_active_user_and_key, revoke_key, revoke_team_membership,
-    update_team_name, Connection, TeamMemberRecord, TeamRecord, UserKeyRecord,
-    UserRecord,
+    grant_team_membership, list_team_members_for_user,
+    list_team_summaries_for_user, list_teams_for_user, list_user_keys,
+    list_users, remove_team_membership, rename_team,
+    resolve_key_to_active_user, resolve_key_to_active_user_and_key,
+    revoke_key, revoke_team_membership, update_team_name, Connection,
+    TeamMemberRecord, TeamRecord, UserKeyRecord, UserRecord,
 };
 pub use models::NodeRecord;
 pub use schema::apply_migrations;
@@ -52,6 +53,6 @@ pub use vfs::{
     create_file_node, create_folder, delete_node, get_node, get_node_access_list,
     get_node_summary, grant_access, list_all_blob_ids, list_shared_with_you,
     list_your_files, move_node, rename_node, resolve_effective_permissions,
-    revoke_access,
+    revoke_access, update_file_blob,
 };
 

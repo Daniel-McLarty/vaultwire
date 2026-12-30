@@ -544,6 +544,92 @@ pub fn list_teams_for_user(conn: &mut Connection, user_id: Uuid) -> Result<Vec<T
     rows.collect::<Result<Vec<_>, _>>().map_err(|e| map_db_error(e, "list_teams_for_user"))
 }
 
+/// Lists [`vaultwire_core::protocol::TeamSummary`] records for all teams `user_id` belongs to.
+pub fn list_team_summaries_for_user(
+    conn: &Connection,
+    user_id: vaultwire_core::models::UserId,
+) -> Result<Vec<vaultwire_core::protocol::TeamSummary>, DbError> {
+    let mut stmt = conn
+        .inner()
+        .prepare(
+            "SELECT t.id, t.name, (SELECT COUNT(*) FROM team_members tm2 WHERE tm2.team_id = t.id)
+             FROM teams t
+             JOIN team_members tm ON tm.team_id = t.id
+             WHERE tm.user_id = ?1
+             ORDER BY t.name COLLATE NOCASE ASC",
+        )
+        .map_err(|e| map_db_error(e, "list_team_summaries_for_user prepare"))?;
+
+    let rows = stmt
+        .query_map(params![user_id.into_uuid().to_string()], |row| {
+            let id_str: String = row.get(0)?;
+            let name: String = row.get(1)?;
+            let count: i64 = row.get(2)?;
+            let tid = Uuid::parse_str(&id_str).map_err(|_| rusqlite::Error::QueryReturnedNoRows)?;
+            Ok(vaultwire_core::protocol::TeamSummary {
+                team_id: vaultwire_core::models::TeamId::from_uuid(tid),
+                name,
+                member_count: u64::try_from(count).unwrap_or(0),
+            })
+        })
+        .map_err(|e| map_db_error(e, "list_team_summaries_for_user query"))?;
+
+    rows.collect::<Result<Vec<_>, _>>()
+        .map_err(|e| map_db_error(e, "list_team_summaries_for_user row"))
+}
+
+/// Lists members of `team_id`, verifying that `actor_id` is a member of that team.
+pub fn list_team_members_for_user(
+    conn: &Connection,
+    actor_id: vaultwire_core::models::UserId,
+    team_id: vaultwire_core::models::TeamId,
+) -> Result<Vec<vaultwire_core::protocol::TeamMember>, DbError> {
+    let is_member: Option<i64> = conn
+        .inner()
+        .query_row(
+            "SELECT 1 FROM team_members WHERE team_id = ?1 AND user_id = ?2",
+            params![
+                team_id.into_uuid().to_string(),
+                actor_id.into_uuid().to_string()
+            ],
+            |row| row.get(0),
+        )
+        .optional()
+        .map_err(|e| map_db_error(e, "list_team_members_for_user check"))?;
+
+    if is_member.is_none() {
+        return Err(DbError::PermissionDenied(format!(
+            "user {actor_id} is not a member of team {team_id}"
+        )));
+    }
+
+    let mut stmt = conn
+        .inner()
+        .prepare(
+            "SELECT u.id, u.name
+             FROM team_members tm
+             JOIN users u ON u.id = tm.user_id
+             WHERE tm.team_id = ?1
+             ORDER BY u.name COLLATE NOCASE ASC",
+        )
+        .map_err(|e| map_db_error(e, "list_team_members_for_user prepare"))?;
+
+    let rows = stmt
+        .query_map(params![team_id.into_uuid().to_string()], |row| {
+            let id_str: String = row.get(0)?;
+            let name: String = row.get(1)?;
+            let uid = Uuid::parse_str(&id_str).map_err(|_| rusqlite::Error::QueryReturnedNoRows)?;
+            Ok(vaultwire_core::protocol::TeamMember {
+                user_id: vaultwire_core::models::UserId::from_uuid(uid),
+                display_name: name,
+            })
+        })
+        .map_err(|e| map_db_error(e, "list_team_members_for_user query"))?;
+
+    rows.collect::<Result<Vec<_>, _>>()
+        .map_err(|e| map_db_error(e, "list_team_members_for_user row"))
+}
+
 // ------------------------------------------------------------------
 // Internal helpers
 // ------------------------------------------------------------------
